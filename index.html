@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SM Equipment Solution & Services – Stock, Sales & Expenses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--ink:#16140f;--steel:#2b2a27;--amber:#f59a1b;--amber-d:#c97a08;--paper:#fbfaf7;--line:#d9d5cb;--mute:#6b675d;--danger:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:Barlow,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.45}
+header{background:var(--ink);color:#fff;border-bottom:6px solid var(--amber);padding:18px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center}
+header h1{font:700 1.7rem/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;margin:0;color:var(--amber)}
+header small{color:#cfcabd;font-size:.8rem}
+nav{display:flex;gap:0;background:var(--steel);padding:0 24px;overflow-x:auto}
+nav button{background:none;border:0;color:#cfcabd;font:600 1.05rem "Barlow Condensed",sans-serif;letter-spacing:.05em;padding:14px 22px;cursor:pointer;border-bottom:4px solid transparent;white-space:nowrap}
+nav button[aria-selected=true]{color:#fff;border-bottom-color:var(--amber);background:var(--ink)}
+nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:24px}
+section[hidden]{display:none}
+h2{font:700 2rem "Barlow Condensed",sans-serif;margin:8px 0 4px}
+h3{font:700 1.3rem "Barlow Condensed",sans-serif;margin:28px 0 10px}
+.bn{color:var(--mute);font-weight:500;font-size:.9em}
+.panel{background:#fff;border:1.5px solid var(--ink);padding:16px;margin-bottom:8px}
+.panel>b{display:block;margin-bottom:10px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+label{display:flex;flex-direction:column;font-size:.82rem;font-weight:600;gap:4px}
+input,select{font:inherit;padding:9px 10px;border:1.5px solid var(--ink);background:#fff;border-radius:0;width:100%}
+.btn{font:700 1rem "Barlow Condensed",sans-serif;letter-spacing:.05em;padding:10px 20px;border:1.5px solid var(--ink);background:var(--amber);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--amber-d);color:#fff}
+.btn.alt{background:#fff}.btn.alt:hover{background:var(--ink);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+.bar label{min-width:150px}
+.tw{overflow-x:auto;border:1.5px solid var(--ink);background:#fff}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th{background:var(--ink);color:#fff;text-align:left;font-weight:600;padding:9px 10px;white-space:nowrap}
+td{padding:8px 10px;border-top:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:700;background:#f3efe4}
+.empty{color:var(--mute);text-align:center;padding:18px}
+.x{background:none;border:0;color:var(--danger);cursor:pointer;font-weight:700;font-size:1rem}
+.low{color:var(--danger);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chips button{border:1.5px solid var(--ink);background:#fff;padding:5px 11px;font:600 .85rem Barlow;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-left:5px solid var(--amber);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+footer{text-align:center;color:var(--mute);font-size:.8rem;padding:24px}
+#login{position:fixed;inset:0;background:var(--ink);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+#login[hidden]{display:none}
+#login form{display:grid;grid-template-columns:1fr;background:#fff;border-top:6px solid var(--amber);padding:28px;width:100%;max-width:380px}
+#login h2{margin:0 0 4px}#lerr{color:var(--danger);font-size:.9rem;min-height:1.2em;margin:0}
+.out{background:none;border:1.5px solid #cfcabd;color:#fff;font:600 .9rem Barlow;padding:5px 12px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="login">
+  <form id="fLogin">
+    <h2>Staff login</h2>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label style="margin-top:12px">Password<input name="pw" type="password" autocomplete="current-password" required></label>
+    <p id="lerr" role="alert"></p>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+</div>
+<header>
+  <h1>SM EQUIPMENT SOLUTION &amp; SERVICES</h1>
+  <small>85 Holan, Daksinkhan, Dhaka-1230, Bangladesh · +8801932047949 · info@smequipmentbd.com</small>
+  <button class="out" id="logout">Log out</button>
+</header>
+<nav role="tablist">
+  <button role="tab" data-tab="stock" aria-selected="true">Stock (মজুত)</button>
+  <button role="tab" data-tab="sales" aria-selected="false">Sales (বিক্রয়)</button>
+  <button role="tab" data-tab="exp" aria-selected="false">Expenses (ব্যয়ের হিসাব)</button>
+</nav>
+<main>
+
+<!-- STOCK -->
+<section id="stock">
+  <h2>Stock <span class="bn">(মজুত)</span></h2>
+  <div class="panel"><b>Add Parts</b>
+    <form id="fStock">
+      <label>Part Number<input name="pn" required></label>
+      <label>Description<input name="desc" required></label>
+      <label>Qty.<input name="qty" type="number" min="1" step="1" required></label>
+      <label>Unit Price<input name="price" type="number" min="0" step="any" required></label>
+      <label>Weight (kg)<input name="wt" type="number" min="0" step="any"></label>
+      <label>CNF Cost<input name="cnf" type="number" min="0" step="any"></label>
+      <label>Genuine/OEM<select name="type"><option>Genuine</option><option>OEM</option></select></label>
+      <button class="btn" type="submit">Add Part</button>
+    </form>
+  </div>
+  <h3>Stock Report <span class="bn">(মজুত বিবরণ)</span></h3>
+  <div class="bar"><button class="btn" id="pdfStock">Download stock report (PDF)</button></div>
+  <div class="tw"><table id="tStock"></table></div>
+</section>
+
+<!-- SALES -->
+<section id="sales" hidden>
+  <h2>Sales <span class="bn">(বিক্রয়)</span></h2>
+  <div class="panel"><b>Add Sale</b>
+    <form id="fSales">
+      <label>Part Number<input name="pn" id="sPn" list="pnList" required></label>
+      <datalist id="pnList"></datalist>
+      <label>Description<input name="desc" id="sDesc" required></label>
+      <label>Qty.<input name="qty" type="number" min="1" step="1" required></label>
+      <label>Unit Price<input name="price" type="number" min="0" step="any" required></label>
+      <label>Company Name<input name="co" required></label>
+      <label>Date<input name="date" type="date" required></label>
+      <label>PO Number<input name="po"></label>
+      <label>PO Date<input name="podate" type="date"></label>
+      <button class="btn" type="submit">Add Sale</button>
+    </form>
+  </div>
+  <h3>Sales History</h3>
+  <div class="bar">
+    <label>Report period
+      <select id="hPeriod"><option value="week">Weekly</option><option value="month" selected>Monthly</option><option value="year">Yearly</option></select>
+    </label>
+    <label>Pick a date in the period<input type="date" id="hDate"></label>
+    <button class="btn" id="pdfSales">Download sales history (PDF)</button>
+  </div>
+  <div class="chips" id="months" aria-label="Jump to month"></div>
+  <div class="tw"><table id="tSales"></table></div>
+</section>
+
+<!-- EXPENSES -->
+<section id="exp" hidden>
+  <h2>Record of Expenses <span class="bn">(ব্যয়ের হিসাব)</span></h2>
+  <div class="panel"><b>Add Expense</b>
+    <form id="fExp">
+      <label>Date<input name="date" type="date" required></label>
+      <label>Type of Expense<input name="type" list="etList" required></label>
+      <datalist id="etList"><option>Transport</option><option>Rent</option><option>Salary</option><option>Utilities</option><option>Customs / CNF</option><option>Office</option></datalist>
+      <label>Amount<input name="amt" type="number" min="0" step="any" required></label>
+      <label>Description<input name="desc"></label>
+      <button class="btn" type="submit">Add Expense</button>
+    </form>
+  </div>
+  <h3>Record of Expenses <span class="bn">(ব্যয়ের হিসাব বিবরণ)</span></h3>
+  <div class="bar">
+    <label>Report period
+      <select id="ePeriod"><option value="all">All</option><option value="week">Weekly</option><option value="month" selected>Monthly</option><option value="year">Yearly</option></select>
+    </label>
+    <label>Pick a date in the period<input type="date" id="eDate"></label>
+    <button class="btn" id="pdfExp">Download expenses (PDF)</button>
+  </div>
+  <div class="tw"><table id="tExp"></table></div>
+</section>
+</main>
+<footer>www.smequipmentbd.com · Data is saved securely online and shared across your team's devices.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const SB=supabase.createClient("https://pmfkbosgcyvllxlhafgc.supabase.co","sb_publishable_yeYHvcyXRnHI8lcoCllutQ_F9MG0oVH");
+let stock=[],sales=[],exps=[];
+async function ins(t,row){const{data,error}=await SB.from(t).insert(row).select().single();if(error){toast("Save failed: "+error.message);return null}return data}
+async function del(t,id){const{error}=await SB.from(t).delete().eq("id",id);if(error){toast("Delete failed: "+error.message);return false}return true}
+async function loadAll(){
+  const q=t=>SB.from(t).select("*").order("created_at");
+  const[a,b,c]=await Promise.all([q("stock"),q("sales"),q("expenses")]);
+  const er=a.error||b.error||c.error;if(er)return toast("Load failed: "+er.message);
+  stock=a.data;sales=b.data;exps=c.data;renderStock();renderSales();renderExp();
+}
+SB.auth.onAuthStateChange((ev,s)=>{$("#login").hidden=!!s;
+  if(s)setTimeout(loadAll,0);else{stock=[];sales=[];exps=[];renderStock();renderSales();renderExp()}});
+$("#fLogin").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+  $("#lerr").textContent="";const{error}=await SB.auth.signInWithPassword({email:f.email.trim(),password:f.pw});
+  if(error)$("#lerr").textContent="Login failed: "+error.message;else e.target.reset()};
+$("#logout").onclick=()=>SB.auth.signOut();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>Number(v)||0, fmt=v=>num(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2200)}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* Tabs */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  ["stock","sales","exp"].forEach(id=>$("#"+id).hidden=id!==b.dataset.tab);
+});
+
+/* Date range helper */
+function range(period,dateStr){
+  if(period==="all")return null;
+  const d=new Date((dateStr||today())+"T00:00:00");
+  let a,b;
+  if(period==="week"){const dow=(d.getDay()+6)%7;a=new Date(d);a.setDate(d.getDate()-dow);b=new Date(a);b.setDate(a.getDate()+6)}
+  else if(period==="month"){a=new Date(d.getFullYear(),d.getMonth(),1);b=new Date(d.getFullYear(),d.getMonth()+1,0)}
+  else{a=new Date(d.getFullYear(),0,1);b=new Date(d.getFullYear(),11,31)}
+  const f=x=>new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  return{from:f(a),to:f(b)};
+}
+const inR=(r,d)=>!r||(d>=r.from&&d<=r.to);
+const rl=r=>r?`${r.from} to ${r.to}`:"All dates";
+
+/* STOCK */
+const sold=pn=>sales.filter(s=>s.pn.toLowerCase()===pn.toLowerCase()).reduce((t,s)=>t+num(s.qty),0);
+const stockRows=()=>stock.map(s=>({...s,total:num(s.qty)*num(s.price)+num(s.cnf),left:num(s.qty)-sold(s.pn)}));
+function renderStock(){
+  const rows=stockRows();
+  $("#tStock").innerHTML=`<thead><tr><th>Part Number</th><th>Description</th><th class=n>Qty.</th><th class=n>Unit Price</th><th class=n>Weight</th><th class=n>CNF Cost</th><th>Genuine/OEM</th><th class=n>Total Cost</th><th class=n>Stock</th><th></th></tr></thead><tbody>`+
+  (rows.length?rows.map(r=>`<tr><td>${esc(r.pn)}</td><td>${esc(r.desc)}</td><td class=n>${r.qty}</td><td class=n>${fmt(r.price)}</td><td class=n>${esc(r.wt||"–")}</td><td class=n>${fmt(r.cnf)}</td><td>${esc(r.type)}</td><td class=n>${fmt(r.total)}</td><td class="n ${r.left<=0?"low":""}">${r.left}</td><td><button class=x data-id="${r.id}" aria-label="Delete part">✕</button></td></tr>`).join(""):`<tr><td colspan=10 class=empty>No parts yet. Add your first part above.</td></tr>`)+
+  `</tbody>`+(rows.length?`<tfoot><tr><td colspan=7>Total</td><td class=n>${fmt(rows.reduce((t,r)=>t+r.total,0))}</td><td class=n>${rows.reduce((t,r)=>t+r.left,0)}</td><td></td></tr></tfoot>`:"");
+  $("#pnList").innerHTML=[...new Set(stock.map(s=>s.pn))].map(p=>`<option value="${esc(p)}">`).join("");
+}
+$("#tStock").onclick=async e=>{const id=e.target.dataset.id;if(id&&confirm("Delete this part?")&&await del("stock",id)){stock=stock.filter(s=>s.id!==id);renderStock()}};
+$("#fStock").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+  const row=await ins("stock",{pn:f.pn.trim(),desc:f.desc.trim(),qty:num(f.qty),price:num(f.price),wt:f.wt===""?null:num(f.wt),cnf:num(f.cnf),type:f.type});
+  if(!row)return;stock.push(row);e.target.reset();renderStock();toast("Part added")};
+
+/* PDF header */
+function pdfDoc(title,sub,landscape=true){
+  const {jsPDF}=window.jspdf;const d=new jsPDF({orientation:landscape?"landscape":"portrait",unit:"pt",format:"a4"});
+  const w=d.internal.pageSize.getWidth();
+  d.setFillColor(22,20,15);d.rect(0,0,w,64,"F");d.setFillColor(245,154,27);d.rect(0,64,w,5,"F");
+  d.setTextColor(245,154,27);d.setFont("helvetica","bold");d.setFontSize(16);d.text("SM EQUIPMENT SOLUTION & SERVICES",30,28);
+  d.setTextColor(220,215,200);d.setFont("helvetica","normal");d.setFontSize(8.5);
+  d.text("85 Holan, Daksinkhan, Dhaka-1230, Bangladesh. | info@smequipmentbd.com | +8801932047949",30,44);
+  d.text("www.smequipmentbd.com",30,56);
+  d.setTextColor(22,20,15);d.setFont("helvetica","bold");d.setFontSize(15);d.text(title,30,98);
+  d.setFont("helvetica","normal");d.setFontSize(9.5);d.text(sub,30,113);
+  return d;
+}
+const tbl=(d,head,body,foot,numCols)=>d.autoTable({startY:124,head:[head],body,foot:foot?[foot]:undefined,theme:"grid",
+  styles:{fontSize:8.5,cellPadding:4,lineColor:[217,213,203]},headStyles:{fillColor:[22,20,15],textColor:255},footStyles:{fillColor:[243,239,228],textColor:20,fontStyle:"bold"},
+  columnStyles:Object.fromEntries(numCols.map(i=>[i,{halign:"right"}])),margin:{left:30,right:30},
+  didDrawPage:()=>{const p=d.internal.getNumberOfPages();d.setFontSize(8);d.setTextColor(120);d.text("Page "+p,d.internal.pageSize.getWidth()-60,d.internal.pageSize.getHeight()-16)}});
+const gen=()=>"Generated: "+today();
+
+$("#pdfStock").onclick=()=>{const r=stockRows();if(!r.length)return toast("No stock to export");
+  const d=pdfDoc("Stock Report",gen());
+  tbl(d,["Part Number","Description","Qty.","Unit Price","Weight","CNF Cost","Genuine/OEM","Total Cost","Stock"],
+    r.map(x=>[x.pn,x.desc,x.qty,fmt(x.price),x.wt||"-",fmt(x.cnf),x.type,fmt(x.total),x.left]),
+    ["Total","","","","","","",fmt(r.reduce((t,x)=>t+x.total,0)),r.reduce((t,x)=>t+x.left,0)],[2,3,4,5,7,8]);
+  d.save("stock-report-"+today()+".pdf")};
+
+/* SALES */
+$("#sPn").addEventListener("change",e=>{const s=stock.find(x=>x.pn.toLowerCase()===e.target.value.trim().toLowerCase());if(s&&!$("#sDesc").value)$("#sDesc").value=s.desc});
+$("#fSales").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+  const have=stock.filter(s=>s.pn.toLowerCase()===f.pn.trim().toLowerCase()).reduce((t,s)=>t+num(s.qty),0);
+  if(stock.length&&have&&num(f.qty)>have-sold(f.pn.trim())&&!confirm("Quantity is more than remaining stock. Add anyway?"))return;
+  const row=await ins("sales",{pn:f.pn.trim(),desc:f.desc.trim(),qty:num(f.qty),price:num(f.price),co:f.co.trim(),date:f.date,po:f.po.trim()||null,podate:f.podate||null});
+  if(!row)return;sales.push(row);e.target.reset();$("#fSales [name=date]").value=today();renderSales();renderStock();toast("Sale added")};
+const sRows=()=>{const r=range($("#hPeriod").value,$("#hDate").value);return{r,rows:sales.filter(s=>inR(r,s.date)).sort((a,b)=>a.date.localeCompare(b.date))}};
+function renderSales(){
+  const{rows}=sRows();
+  $("#tSales").innerHTML=`<thead><tr><th>Part Number</th><th>Description</th><th class=n>Qty.</th><th class=n>Unit Price</th><th class=n>Total Price</th><th>Company Name</th><th>Date</th><th>PO Number</th><th>PO Date</th><th></th></tr></thead><tbody>`+
+  (rows.length?rows.map(s=>`<tr><td>${esc(s.pn)}</td><td>${esc(s.desc)}</td><td class=n>${s.qty}</td><td class=n>${fmt(s.price)}</td><td class=n>${fmt(s.qty*s.price)}</td><td>${esc(s.co)}</td><td>${s.date}</td><td>${esc(s.po||"–")}</td><td>${s.podate||"–"}</td><td><button class=x data-id="${s.id}" aria-label="Delete sale">✕</button></td></tr>`).join(""):`<tr><td colspan=10 class=empty>No sales in this period.</td></tr>`)+
+  `</tbody>`+(rows.length?`<tfoot><tr><td colspan=2>Total</td><td class=n>${rows.reduce((t,s)=>t+s.qty,0)}</td><td></td><td class=n>${fmt(rows.reduce((t,s)=>t+s.qty*s.price,0))}</td><td colspan=5></td></tr></tfoot>`:"");
+  const y=($("#hDate").value||today()).slice(0,4),m=+($("#hDate").value||today()).slice(5,7);
+  $("#months").innerHTML=["January","February","March","April","May","June","July","August","September","October","November","December"].map((n,i)=>`<button data-m="${i+1}" aria-pressed="${$("#hPeriod").value==="month"&&m===i+1}">${n}</button>`).join("");
+  $("#months").dataset.y=y;
+}
+$("#months").onclick=e=>{const m=e.target.dataset.m;if(!m)return;$("#hPeriod").value="month";$("#hDate").value=`${$("#months").dataset.y}-${m.padStart(2,"0")}-01`;renderSales()};
+$("#tSales").onclick=async e=>{const id=e.target.dataset.id;if(id&&confirm("Delete this sale?")&&await del("sales",id)){sales=sales.filter(s=>s.id!==id);renderSales();renderStock()}};
+["hPeriod","hDate"].forEach(i=>$("#"+i).onchange=renderSales);
+$("#pdfSales").onclick=()=>{const{r,rows}=sRows();if(!rows.length)return toast("No sales in this period");
+  const p={week:"Weekly",month:"Monthly",year:"Yearly"}[$("#hPeriod").value];
+  const d=pdfDoc(p+" Sales History",rl(r)+"   |   "+gen());
+  tbl(d,["Part Number","Description","Qty.","Unit Price","Total Price","Company Name","Date","PO Number","PO Date"],
+    rows.map(s=>[s.pn,s.desc,s.qty,fmt(s.price),fmt(s.qty*s.price),s.co,s.date,s.po||"-",s.podate||"-"]),
+    ["Total","",rows.reduce((t,s)=>t+s.qty,0),"",fmt(rows.reduce((t,s)=>t+s.qty*s.price,0)),"","","",""],[2,3,4]);
+  d.save("sales-history-"+$("#hPeriod").value+"-"+(r.from)+".pdf")};
+
+/* EXPENSES */
+$("#fExp").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+  const row=await ins("expenses",{date:f.date,type:f.type.trim(),amt:num(f.amt),desc:f.desc.trim()||null});
+  if(!row)return;exps.push(row);e.target.reset();$("#fExp [name=date]").value=today();renderExp();toast("Expense added")};
+const eRows=()=>{const r=range($("#ePeriod").value,$("#eDate").value);return{r,rows:exps.filter(x=>inR(r,x.date)).sort((a,b)=>a.date.localeCompare(b.date))}};
+function renderExp(){
+  const{rows}=eRows();
+  $("#tExp").innerHTML=`<thead><tr><th>Date</th><th>Type of Expense</th><th class=n>Amount</th><th>Description</th><th></th></tr></thead><tbody>`+
+  (rows.length?rows.map(x=>`<tr><td>${x.date}</td><td>${esc(x.type)}</td><td class=n>${fmt(x.amt)}</td><td>${esc(x.desc||"–")}</td><td><button class=x data-id="${x.id}" aria-label="Delete expense">✕</button></td></tr>`).join(""):`<tr><td colspan=5 class=empty>No expenses in this period.</td></tr>`)+
+  `</tbody>`+(rows.length?`<tfoot><tr><td colspan=2>Total</td><td class=n>${fmt(rows.reduce((t,x)=>t+x.amt,0))}</td><td colspan=2></td></tr></tfoot>`:"");
+}
+$("#tExp").onclick=async e=>{const id=e.target.dataset.id;if(id&&confirm("Delete this expense?")&&await del("expenses",id)){exps=exps.filter(x=>x.id!==id);renderExp()}};
+["ePeriod","eDate"].forEach(i=>$("#"+i).onchange=renderExp);
+$("#pdfExp").onclick=()=>{const{r,rows}=eRows();if(!rows.length)return toast("No expenses in this period");
+  const d=pdfDoc("Record of Expenses",rl(r)+"   |   "+gen(),false);
+  tbl(d,["Date","Type of Expense","Amount","Description"],rows.map(x=>[x.date,x.type,fmt(x.amt),x.desc||"-"]),["Total","",fmt(rows.reduce((t,x)=>t+x.amt,0)),""],[2]);
+  d.save("expenses-"+$("#ePeriod").value+"-"+today()+".pdf")};
+
+/* Init */
+["#fSales [name=date]","#fExp [name=date]","#hDate","#eDate"].forEach(s=>$(s).value=today());
+renderStock();renderSales();renderExp();
+</script>
+</body>
+</html>
